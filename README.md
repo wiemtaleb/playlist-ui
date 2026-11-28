@@ -1,6 +1,6 @@
 # Playlist UI
 
-Interface Angular 19 pour [playlist-api](URL du repo back).
+Interface Angular 19 pour https://github.com/wiemtaleb/playlist-api.
 
 ## Lancer
 
