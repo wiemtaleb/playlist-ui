@@ -1,0 +1,65 @@
+<h1>Mes playlists</h1>
+
+@if (error()) {
+  <p class="error">{{ error() }}</p>
+}
+
+<form class="create" (ngSubmit)="create()">
+  <input name="name" [(ngModel)]="name" placeholder="Nom de la playlist" required />
+  <input name="description" [(ngModel)]="description" placeholder="Description (optionnel)" />
+  <button type="submit" [disabled]="!name.trim()">Créer</button>
+</form>
+
+<p>
+  <button (click)="showQuick.set(!showQuick())">
+    Démarrage rapide {{ showQuick() ? '▲' : '▼' }}
+  </button>
+</p>
+
+@if (showQuick()) {
+  <div class="card">
+    <p class="desc">
+      Crée une playlist, la remplit avec des recommandations d'un genre, la mélange si vous le souhaitez,
+      puis lance la lecture.
+    </p>
+    <form class="quick" (ngSubmit)="quickStart()">
+      <input class="full" name="qname" [(ngModel)]="qs.name" placeholder="Nom de la playlist" required />
+      <input class="full" name="qdesc" [(ngModel)]="qs.description" placeholder="Description (optionnel)" />
+
+      <select name="qgenre" [(ngModel)]="qs.seedGenre" aria-label="Genre">
+        @for (g of genres(); track g) {
+          <option [value]="g">{{ g }}</option>
+        }
+      </select>
+      <input name="qsize" type="number" min="1" max="30" [(ngModel)]="qs.size" aria-label="Nombre de titres" />
+
+      <select class="full" name="qstrategy" [(ngModel)]="qs.shuffleStrategy" aria-label="Mélange">
+        <option value="">Sans mélange</option>
+        @for (s of strategies(); track s) {
+          <option [value]="s">{{ label(s) }}</option>
+        }
+      </select>
+
+      <button class="full" type="submit" [disabled]="busy() || !qs.name.trim() || !qs.seedGenre">
+        {{ busy() ? 'Création…' : 'Créer et lire' }}
+      </button>
+    </form>
+  </div>
+}
+
+<ul class="list">
+  @for (p of playlists(); track p.id) {
+    <li>
+      <div class="info">
+        <a [routerLink]="['/playlists', p.id]"><strong>{{ p.name }}</strong></a>
+        @if (p.description) {
+          <span class="desc">{{ p.description }}</span>
+        }
+      </div>
+      <span class="count">{{ p.songCount }} titre(s)</span>
+      <button class="danger" (click)="remove(p.id)">Supprimer</button>
+    </li>
+  } @empty {
+    <li class="empty">Aucune playlist pour l'instant</li>
+  }
+</ul>

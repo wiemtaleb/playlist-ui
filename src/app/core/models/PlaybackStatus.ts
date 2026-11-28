@@ -1,0 +1,1 @@
+export type PlaybackStatus = 'STOPPED' | 'PLAYING' | 'PAUSED';

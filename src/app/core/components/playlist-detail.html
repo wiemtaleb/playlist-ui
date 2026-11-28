@@ -1,0 +1,85 @@
+<a routerLink="/playlists" class="back">← Retour aux playlists</a>
+
+@if (error()) {
+  <p class="error">{{ error() }}</p>
+}
+
+@if (playlist(); as p) {
+  <h1>{{ p.name }}</h1>
+  @if (p.description) {
+    <p class="desc">{{ p.description }}</p>
+  }
+  <p class="meta">{{ p.songs.length }} titre(s) · {{ totalMinutes() }} min</p>
+
+  <div class="toolbar">
+    <button (click)="play()" [disabled]="p.songs.length === 0">▶ Lire la playlist</button>
+
+    <span class="group">
+      <select [(ngModel)]="strategy" aria-label="Mode de mélange">
+        @for (s of strategies(); track s) {
+          <option [value]="s">{{ label(s) }}</option>
+        }
+      </select>
+      <button (click)="shuffle()" [disabled]="p.songs.length < 2">🔀 Mélanger</button>
+    </span>
+
+    <span class="group">
+      Exporter :
+      @for (f of formats(); track f) {
+        <a class="btn" [href]="exportUrl(f)">{{ f.toUpperCase() }}</a>
+      }
+    </span>
+  </div>
+
+  <h2>Titres</h2>
+  <ol class="tracks" cdkDropList (cdkDropListDropped)="drop($event)">
+    @for (item of p.songs; track item.song.id) {
+      <li cdkDrag [class.playing]="isPlaying(item.song.id)">
+        <span class="handle" cdkDragHandle title="Glisser pour réordonner">☰</span>
+        <span class="pos">{{ item.position }}</span>
+        <div class="info">
+          <strong>{{ item.song.title }}</strong>
+          <span class="desc">{{ item.song.artist }} · {{ item.song.genre }}</span>
+        </div>
+        <span class="count">{{ format(item.song.durationSecond) }}</span>
+        <button (click)="play(item.song.id)" title="Lire à partir de ce titre">▶</button>
+        <button class="danger" (click)="remove(item.song.id)">Retirer</button>
+      </li>
+    } @empty {
+      <li class="empty">Cette playlist est vide. Ajoutez des titres ci-dessous.</li>
+    }
+  </ol>
+
+  <h2>Recommandations</h2>
+  <ul class="tracks">
+    @for (r of recommendations(); track r.song.id) {
+      <li>
+        <div class="info">
+          <strong>{{ r.song.title }}</strong>
+          <span class="desc">{{ r.song.artist }} · {{ r.song.genre }}</span>
+          <span class="reasons">{{ r.reasons.join(' · ') }}</span>
+        </div>
+        <span class="count" title="Score de pertinence">{{ r.score }}</span>
+        <button (click)="add(r.song.id)">Ajouter</button>
+      </li>
+    } @empty {
+      <li class="empty">Aucune recommandation pour l'instant : ajoutez d'abord quelques titres.</li>
+    }
+  </ul>
+}
+
+<h2>Bibliothèque</h2>
+<ul class="tracks">
+  @for (s of available(); track s.id) {
+    <li>
+      <div class="info">
+        <strong>{{ s.title }}</strong>
+        <span class="desc">{{ s.artist }} · {{ s.genre }}</span>
+      </div>
+      <span class="count">{{ format(s.durationSecond) }}</span>
+      <button (click)="add(s.id)">Ajouter</button>
+    </li>
+  } @empty {
+    <li class="empty">Toutes les chansons sont déjà dans cette playlist.</li>
+  }
+</ul>

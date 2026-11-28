@@ -1,0 +1,29 @@
+@if (player.status(); as s) {
+  @if (s.status !== 'STOPPED') {
+    @if (s.current; as cur) {
+      <div class="player">
+        <div class="now">
+          <strong>{{ cur.title }}</strong>
+          <span>{{ cur.artist }} · {{ s.index + 1 }}/{{ s.queueSize }}</span>
+        </div>
+
+        <div class="controls">
+          <button (click)="player.previous()" title="Précédent">⏮</button>
+          @if (s.status === 'PLAYING') {
+            <button (click)="player.pause()" title="Pause">⏸</button>
+          } @else {
+            <button (click)="player.resume()" title="Reprendre">▶</button>
+          }
+          <button (click)="player.next()" title="Suivant">⏭</button>
+          <button class="danger" (click)="player.stop()" title="Arrêter">⏹</button>
+        </div>
+
+        <a class="link" [routerLink]="['/playlists', s.playlistId]">Voir la playlist</a>
+      </div>
+    }
+  }
+}
+
+@if (player.error()) {
+  <p class="player-error">{{ player.error() }}</p>
+}
